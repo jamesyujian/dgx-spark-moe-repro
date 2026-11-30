@@ -2,9 +2,9 @@
 
 *English version of `CHANGELOG.md`. The Chinese file remains the reference; where wording differs, the Chinese text wins.*
 
-## 2026-11-30 — tooling check-in (no release; appended after v1.1.2)
+## v1.1.3 — 2026-11-30 (telemetry + stress driver checked in; release assets completed to 8)
 
-**Nature**: two files only, **no new measurements, no new numbers**, no new published fixed values; **no new tag** (`v1.1.2` still points at `be9fe05`).
+**Nature**: two files only, **no new measurements, no new numbers**, no new published fixed values; the two-tier "6 h + 16 h" wording of `v1.1.2` and every verdict **stay unchanged** — this release only adds the **reproduction tooling** that release was missing.
 
 **Checked in**
 - `scripts/obus_watch.sh` (new, **104 lines**): out-of-band telemetry plus freeze evidence, decoupled from the process under test — GPU sampled every **5 s**, host every **30 s**, state judged every **10 s** (`OK` / `HANG` / `GONE`); trigger-driven dumps, at most **6**, spaced **300 s**. Each dump carries `ps --forest`, `docker ps -a` / `stats`, `nvidia-smi -q` / `-d PIDS` / throttle detail, `sudo dmesg -T`, `journalctl -k`, `ss -tanp`, per-thread `stat` / `wchan` / `syscall`, and `py-spy dump` (with `--json`).
@@ -13,6 +13,8 @@
 **Why it belongs in the package**: the reason 116's "13.84 h freeze" has no mechanism is that **the only stream was the CSV written by the system under test** — when it stops, you cannot tell "the server died" from "the writer thread died". These two files are exactly what let the 16 h re-test certify itself as "not a freeze" (all six dumps `GONE`, `proc_*` count 0); without them nobody can reproduce evidence of the same grade.
 
 **Boundary**: the watcher is read-only (`nvidia-smi` queries plus `/proc` reads), attaching only via `py-spy --nonblocking` at dump time, so it **does not alter the measured load**; `--max-num-seqs` / `util` and other serve parameters are unaffected.
+
+**Assets in this release (8)**: the first six are **byte-identical** to `v1.1.2` (whitepaper / N2 zh + en / EVIDENCE_INDEX zh + en / evidence jsonl); `obus_watch.sh` and `s303_stress.py` are added ⇒ **downloading this release gives you the full evidence set plus the tooling, no clone needed**.
 
 ## v1.1.2 — 2026-11-28 (116 long-run re-test closed at 16 h: "6 h" becomes two-tier evidence "6 h + 16 h")
 
