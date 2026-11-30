@@ -195,7 +195,7 @@ def main():
 
         stage_tokens = 0
         csv_path = os.path.join(args.out_dir, "stress_%s.csv" % stage_name)
-        with open(csv_path, "w", encoding="utf-8", newline="") as f:
+        with open(csv_path, "w", encoding="utf-8", newline="", buffering=1) as f:
             w = csv.writer(f)
             w.writerow(["ts", "stage", "conc", "temp_c", "power_w", "mem_used_mib",
                         "util_pct", "reqs", "errs", "tok_s", "avg_lat_s", "max_lat_s"])

@@ -61,6 +61,8 @@ scripts/
   allreduce_lat.py              双卡 all_reduce / all_gather 延迟（必须 tee 落盘才算实测）
   attrib_tp_vs_dtype.py         TP1/TP2 十轮内容对比，输出翻转题集合与 Δlp
   run_matrix.sh                 一把梭：起服 → 探针 → 落盘 → 关服（矩阵里的一格）
+  s303_stress.py                ★ 5 s 窗长稳压测器（CSV 行缓冲 ⇒ 落盘即心跳；16 h 复跑同口径）
+  obus_watch.sh                 ★ 带外遥测 + 冻结取证（与被测进程解耦：HANG / GONE 判态 + 触发式 dump）
 
 docs/
   EVIDENCE_INDEX.md             公告每条结论 → 本包哪条命令 / 哪个产物

@@ -2,6 +2,18 @@
 
 *English version of `CHANGELOG.md`. The Chinese file remains the reference; where wording differs, the Chinese text wins.*
 
+## 2026-11-30 — tooling check-in (no release; appended after v1.1.2)
+
+**Nature**: two files only, **no new measurements, no new numbers**, no new published fixed values; **no new tag** (`v1.1.2` still points at `be9fe05`).
+
+**Checked in**
+- `scripts/obus_watch.sh` (new, **104 lines**): out-of-band telemetry plus freeze evidence, decoupled from the process under test — GPU sampled every **5 s**, host every **30 s**, state judged every **10 s** (`OK` / `HANG` / `GONE`); trigger-driven dumps, at most **6**, spaced **300 s**. Each dump carries `ps --forest`, `docker ps -a` / `stats`, `nvidia-smi -q` / `-d PIDS` / throttle detail, `sudo dmesg -T`, `journalctl -k`, `ss -tanp`, per-thread `stat` / `wchan` / `syscall`, and `py-spy dump` (with `--json`).
+- `scripts/s303_stress.py` (**one line changed**): the CSV now opens with **line buffering** (`buffering=1`) instead of the default 8 KB block. Without it, roughly 130 rows (≈11 min) land at a time and the watcher mistakes "buffer not flushed" for a hang — **observed as a false HANG on the first 2026-11-27 run**.
+
+**Why it belongs in the package**: the reason 116's "13.84 h freeze" has no mechanism is that **the only stream was the CSV written by the system under test** — when it stops, you cannot tell "the server died" from "the writer thread died". These two files are exactly what let the 16 h re-test certify itself as "not a freeze" (all six dumps `GONE`, `proc_*` count 0); without them nobody can reproduce evidence of the same grade.
+
+**Boundary**: the watcher is read-only (`nvidia-smi` queries plus `/proc` reads), attaching only via `py-spy --nonblocking` at dump time, so it **does not alter the measured load**; `--max-num-seqs` / `util` and other serve parameters are unaffected.
+
 ## v1.1.2 — 2026-11-28 (116 long-run re-test closed at 16 h: "6 h" becomes two-tier evidence "6 h + 16 h")
 
 **Nature of change**: **new measurement** (116's first instrumented long-run re-test), but **no new published fixed values** — every number still has the fixed-value table in `docs/EVIDENCE_INDEX.md` as its single source of truth. **116's verdict level is unchanged**: the freeze mechanism is still undetermined.
