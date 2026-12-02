@@ -5,6 +5,8 @@ English：[`EVIDENCE_INDEX.en.md`](EVIDENCE_INDEX.en.md)（本文件为准）
 > **【权威声明 · 2026-11-25】** 本文件是 SM120/SM121 证据索引的**唯一权威版本**，`EVIDENCE_INDEX.en.md` 为同源双语对照（数字逐位一致，中文为准）。同名文件在本地共 7 份，其余 **5 份已于 2026-11-25 加冻结横幅并置为只读**（清单见 §6），一律不得作为引用依据。此后任何台账增补只改本文件及其 `.en.md`。
 
 > **【数字定值 · 2026-11-25 冻结】** 下表为**对外唯一口径**：白皮书、看板、报告、Release note 引用时必须逐字一致；一旦不一致，视为该文档写错，**改文档、不改本表**。要改本表，必须同时给出新实测原件路径与新的证据等级。
+>
+> **【2026-12-02 解冻增补 · v1.2】** 新增三行「跨机 RoCE / 双机 vs 单机 / RoCE 配置前提」，**不动任何既有定值**。依据：11-30 18:2x 的 RoCE 修正实测（起服日志 `Using network IB` + `via NET/IB/0` 两行可核），原件 101 `~/qwen38/gsm8k/{nvfp4_roce,fp8_roce}_1319_summary.json` 与 `~/qwen38f8/*.log`；证据等级：**已核（二手，容器日志在机、本机无离线留存）**。增补原因：v1.0 白皮书 §7 的「速度没换到」与「硬件硬约束」表述，被这批数据推翻。
 
 | 量 | 定值 | 引用约束 |
 |---|---|---|
@@ -18,6 +20,9 @@ English：[`EVIDENCE_INDEX.en.md`](EVIDENCE_INDEX.en.md)（本文件为准）
 | 零衰减 | **+0.37 / +0.16 / 0.00 %**（101 / 102 / 115） | 首 1 h → 末 3 h；24.00 h、errs 0 |
 | decode 引擎差 | 8k 档 SGLang 领先 marlin **15.3–16.0 %**、领先 b12x **20.5–21.2 %**；长上下文 16k/32k/64k 领先 marlin **17.3 / 19.6 / 24.6 %** | 5 rep 中位；分母必须写明对谁 |
 | 网络 | **27.7 GB/s**（双向聚合，单向线速 25）；**NVLink = 1/14** | 两个都必须带参照/口径，禁裸写 |
+| **跨机 RoCE（v1.2 · 2026-12-02 增补）** | **同模型同配方 Socket→RoCE 提速：NVFP4 单流 2.49× / thinking 2.96× / 32K 2.17× / TTFT 2.34× / c8 2.11×；FP8 单流 2.05× / 2.13× / 1.67× / TTFT 4.11×** | 只对 **Socket** 口径；**不得写成对单机的加速**（单流 NVFP4 39.30 vs 单机 FP4-Local 38.48 = **+2.1 %，噪声量级**）；倍数必须带「NVFP4 / FP8」主语 |
+| **双机 vs 单机（v1.2，Qwen3.8 同族）** | 单流 39.30 / 45.60(on) / 32K **47.77** / c8 **150.03** / KV **5,009,519（19.11×）**；单机 FP4-Local 38.48 / 40.89 / 121.45 / KV 1,265,725（4.83×） | 真优势只有 **32K +16.8 %、c8 +23.5 %、KV 3.96 倍容量**；**禁写「四轴全胜」** |
+| **RoCE 配置前提（v1.2）** | `--device=/dev/infiniband --cap-add=IPC_LOCK` + `NCCL_IB_HCA=roceP2p1s0f0 NCCL_IB_GID_INDEX=5`；判据 `Using network IB` + `via NET/IB/0` | 缺任一即**静默退 TCP**（`NET/IB : No device found` → `NET/Socket`），**日志不告警**；禁把 Socket 结果当硬件结论 |
 | 模型体积 | **155.4 GiB** / 165.27 B 参数 / **7.63 bit/param**（分子=张量本体 146.8 GiB）；**整仓口径 8.08 bit/param**（155.4 GiB ÷ 165.27 B） | **禁写「原形 156 GB」**（该 156 GB 本身即官方混合量化发行版）；原形 ≈330 GB 只可标推算；**I8 专家为 1 字节/参数（138.0 GiB），禁写「2 参/字节」**（照 2 参/字节整仓只剩 86 GiB，与 `du` 差 69 GiB） |
 | 能力门 | **155.4 GiB > 单机可用 121 G（+34.4 GiB）** | 禁写「换 fp8 约 78 G 就能装」（算术前提已作废） |
 | 社区数 | 4 台环网单流 **90** / c16 **325** | 自媒体单次、无复核无落盘，**必须三标注** |
@@ -53,6 +58,7 @@ English：[`EVIDENCE_INDEX.en.md`](EVIDENCE_INDEX.en.md)（本文件为准）
 |---|---|---|
 | all_reduce 4K 9.8 µs / 32K 16.0 / 128K 45.7 / 512K 80.8 | `torch.distributed.run --nproc_per_node=2 scripts/allreduce_lat.py`（**必须 tee 落盘**） | `$BASE/logs/fp8_matrix/allreduce_w2.txt` |
 | 并发曲线 209 → 1011 tok/s（c=1…24） | `vllm bench serve --backend openai-chat --base-url http://127.0.0.1:<P> --endpoint /v1/chat/completions --model <M> --tokenizer <MODEL_DIR> --dataset-name random --random-input-len 512 --random-output-len 128 --num-prompts 32 --max-concurrency <C> --ignore-eos --seed <S>` | `$BASE/d4/logs/a9_concurrency_sweep_v{2,3}.log` |
+| **Socket vs RoCE 对照（v1.2 增补）** | 同一 `qwen38_nvfp4_dual.sh`，`NCCL_IB_DISABLE=1`（Socket 臂）/ 默认（RoCE 臂），两臂各跑单流×3、32K、c8；**起服日志必须留 `NET/IB : Using ...` 或 `NET/Socket` 那两行** | 101 `~/qwen38/gsm8k/{nvfp4_roce,fp8_roce}_1319_summary.json`；起服日志 `~/qwen38f8/*.log`；矩阵 `2026-11-30_C路线_三精度矩阵_v2_RoCE修正.md`（本地） |
 
 > ⚠ bench 的两个坑（踩过）：① 不给 `--tokenizer` 本地路径会在离线机器上卡在 HF 拉取超时；② 输出接管道会被 grep 吃掉指标行，必须写文件再 grep。
 

@@ -18,6 +18,9 @@
 | Zero decay | **+0.37 / +0.16 / 0.00 %** (101 / 102 / 115) | First 1 h → last 3 h; 24.00 h, errs 0 |
 | Decode engine delta | at 8k SGLang leads marlin by **15.3–16.0 %**, b12x by **20.5–21.2 %**; at 16k/32k/64k it leads marlin by **17.3 / 19.6 / 24.6 %** | Median of 5 reps; the baseline must be named |
 | Network | **27.7 GB/s** (bidirectional aggregate; 25 GB/s one-way line rate); **NVLink = 1/14** | Both need their basis/reference stated |
+| **Cross-node RoCE (v1.2 · added 2026-12-02)** | **Same model, same recipe, Socket→RoCE speedup: NVFP4 single-stream 2.49× / thinking 2.96× / 32K 2.17× / TTFT 2.34× / c8 2.11×; FP8 2.05× / 2.13× / 1.67× / TTFT 4.11×** | Relative to **Socket** only; **never present as a speedup over single-node** (NVFP4 39.30 vs single-node FP4-Local 38.48 = **+2.1 %, noise level**); the subject (NVFP4 / FP8) must always be named |
+| **Dual-node vs single-node (v1.2, same Qwen3.8 family)** | single-stream 39.30 / 45.60 (thinking on) / 32K **47.77** / c8 **150.03** / KV **5,009,519 (19.11×)**; single-node FP4-Local 38.48 / 40.89 / 121.45 / KV 1,265,725 (4.83×) | Real advantages are only **32K +16.8 %, c8 +23.5 %, KV 3.96× capacity**; **never write "wins on all four axes"** |
+| **RoCE prerequisites (v1.2)** | `--device=/dev/infiniband --cap-add=IPC_LOCK` + `NCCL_IB_HCA=roceP2p1s0f0 NCCL_IB_GID_INDEX=5`; success markers `Using network IB` + `via NET/IB/0` | Missing any one ⇒ **silent fallback to TCP** (`NET/IB : No device found` → `NET/Socket`), **no warning in the log**; Socket results must never be quoted as hardware limits |
 | Model size | **155.4 GiB** / 165.27 B params / **7.63 bit-per-param** | **Never write "156 GB original"** — that 156 GB *is* the official mixed-quantized release; the ≈330 GB original is a projection only |
 | Capability gate | **155.4 GiB > 121 G usable on one node (+34.4 GiB)** | Never write "fp8 at ~78 G would fit" — the arithmetic premise is void |
 | Community figures | 4-node ring single stream **90** / c16 **325** | Single self-media run, no re-check, no log — **all three caveats required** |
@@ -53,6 +56,7 @@
 |---|---|---|
 | all_reduce 4K 9.8 µs / 32K 16.0 / 128K 45.7 / 512K 80.8 | `torch.distributed.run --nproc_per_node=2 scripts/allreduce_lat.py` (**must be tee'd to disk**) | `$BASE/logs/fp8_matrix/allreduce_w2.txt` |
 | concurrency curve 209 → 1011 tok/s (c=1…24) | `vllm bench serve --backend openai-chat --base-url http://127.0.0.1:<P> --endpoint /v1/chat/completions --model <M> --tokenizer <MODEL_DIR> --dataset-name random --random-input-len 512 --random-output-len 128 --num-prompts 32 --max-concurrency <C> --ignore-eos --seed <S>` | `$BASE/d4/logs/a9_concurrency_sweep_v{2,3}.log` |
+| **Socket vs RoCE A/B (added v1.2)** | Same `qwen38_nvfp4_dual.sh`; `NCCL_IB_DISABLE=1` for the Socket arm, default for the RoCE arm; each arm runs single-stream ×3, 32K, c8; **the startup log must retain the `NET/IB : Using ...` or `NET/Socket` lines** | 101 `~/qwen38/gsm8k/{nvfp4_roce,fp8_roce}_1319_summary.json`; startup logs `~/qwen38f8/*.log`; matrix doc `2026-11-30_C路线_三精度矩阵_v2_RoCE修正.md` (local only) |
 
 > ⚠ Two bench pitfalls (learned the hard way): (1) without a local `--tokenizer` path, an offline machine hangs on HF fetch timeouts; (2) piping the output lets grep swallow the metric lines — always write to a file and grep afterwards.
 
