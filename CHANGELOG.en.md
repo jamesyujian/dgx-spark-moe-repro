@@ -2,6 +2,33 @@
 
 *English version of `CHANGELOG.md`. The Chinese file remains the reference; where wording differs, the Chinese text wins.*
 
+## v1.2.0 — 2026-12-02 (cross-node RoCE correction: whitepaper §7 causality revised, zero fixed values changed)
+
+**At a glance**: §7 of the v1.0 whitepaper asserted that the cross-node speed gap "cannot be reached, and is not something configuration can fix" — **the causal claim was wrong**. The real cause: the container never mounted `/dev/infiniband`, so NCCL silently fell back to `NET/Socket`; once RDMA is mounted and RoCE GID 5 is set, the same machine with the same model is **1.67–4.11× faster (NVFP4 2.11–2.96×)**. This release changes the attribution only — **not a single fixed value**.
+
+**Verdict revised (the only substantive change)**
+- §0 introduction (the block at body line 41) and the §7 title: `KV 换到了，速度没换到` → **`KV 换到了，速度换不到净增益（限 8k 单流；32K 与并发为形态对比）`** ("KV is there, but speed gains no *net* benefit — 8k single stream; 32K and concurrency are shape comparisons, not same-precision baselines"). The original claim that "the cross-node cost is a hard hardware constraint that configuration cannot move" is deleted and replaced by **"the ceiling is set by P2P bandwidth (no net gain over a single node); whether that ceiling is reached is decided by NCCL's network selection"**.
+- §7 gains a new **7.3**: same-model (Qwen3.8 family) dual-node vs single-node comparison, the five-metric Socket→RoCE multipliers, three citation rules, and the required container parameters plus success criteria (`Using network IB` / `via NET/IB/0`).
+- The §1 quick-reference "cross-node" row is rewritten as "ceiling + the loss when RoCE is unconfigured"; **14.71 no longer serves as the cross-node representative value** (it is the Socket-condition figure of DeepSeek-V4-Flash PP=2 and is kept inside that chapter).
+
+**New fixed values (`EVIDENCE_INDEX.md` table +3 rows, both languages)**
+- Same model, Socket→RoCE: NVFP4 single stream **2.49×** / thinking **2.96×** / 32K **2.17×** / TTFT **2.34×** / c8 **2.11×**; FP8 **2.05× / 2.13× / 1.67× / 4.11×**.
+- Dual-node vs single-node: single stream **39.30** (+2.1 %, noise) / thinking on **45.60** / 32K **47.77 (+16.8 %)** / c8 **150.03 (+23.5 %)** / KV **5,009,519 (19.11×)**; single-node FP4-Local 38.48 / 40.89 / 121.45 / KV 1,265,725 (4.83×).
+- Prerequisites: `--device=/dev/infiniband --cap-add=IPC_LOCK` plus `NCCL_IB_HCA=roceP2p1s0f0 NCCL_IB_GID_INDEX=5`; when missing the fallback to TCP is **silent**, with no warning in the log.
+
+**Rules frozen by this release**
+- **Do not write "四轴全胜" (a clean sweep on all four axes)**: single stream +2.1 % is noise (116's same-machine run-to-run spread is 1.7 %); the real advantages are only 32K +16.8 %, c8 +23.5 %, and 3.96× KV capacity.
+- **Do not present 1.67–4.11× as "speedup over a single node"**: it holds only against the Socket arm.
+- **Do not present 45.60 as "hitting the 45 tok/s acceptance target on a single 101 node"**: the acceptance report judged that target not met (38.48, roughly 15 % short); 45.60 is a different metric — dual-node with thinking on.
+- The `EVIDENCE_INDEX` unfreeze note sits above the table: **three rows added, no existing row touched**.
+
+**Known gaps**
+- Offline retention of the new data **was still zero** at release time (all four machines were powered down; originals live at 101 `~/qwen38/gsm8k/*_summary.json` and `~/qwen38f8/*.log`, to be pulled back and upgraded to "verified (original)" at the next power-on).
+- The network multipliers are measured against the **Socket arm**; that arm's original startup log (the two `NET/Socket` lines) is not shipped yet.
+- 3–4 nodes remain untested; now that `NCCL_IB` is on, that **can be re-evaluated** — not in this round.
+
+- **Length**: whitepaper body is 6,515 Chinese characters (v1.0: 5,495), above v1.0's self-imposed 4,500–5,500. §7.3 is a mandatory erratum and is not trimmed; recorded here as a known deviation of v1.2.
+
 ## v1.1.3 — 2026-11-30 (telemetry + stress driver checked in; release assets completed to 8)
 
 **Nature**: two files only, **no new measurements, no new numbers**, no new published fixed values; the two-tier "6 h + 16 h" wording of `v1.1.2` and every verdict **stay unchanged** — this release only adds the **reproduction tooling** that release was missing.
