@@ -2,6 +2,22 @@
 
 *English version of `CHANGELOG.md`. The Chinese file remains the reference; where wording differs, the Chinese text wins.*
 
+## v1.3.0 — 2026-12-16 (SM120/121 measured-data release v1.0)
+
+**At a glance**: consolidates the 2026-12-13 to 12-16 measurements on four SM12x machines with five engines (vLLM / SGLang / seppia / basalt / Strata) into `docs/SM120-121_实测数据与结论_v1.0.md`: 8K/512/1M throughput and prefill, wall-plug power, and cost under the 2026-12-16 list price (GB10 at 49,999 CNY per unit). Raw logs and reproduction-script lists are not included.
+
+**Changes**
+- New `docs/SM120-121_实测数据与结论_v1.0.md` (Chinese only, 209 lines): §1 test platform, §2 GB10 (vLLM + Qwen4), §3 the four engines on 116, §4 the dedicated stacks on 115 (seppia / basalt / Strata), §5 summary table, §6 methodology and pitfalls, §7 known gaps.
+- New `docs/SM120-121_v1.0_release_notes.md` (release body).
+- README (Chinese and English) tables and directory tree updated; CHANGELOG gains v1.3.0.
+
+**Calibers**
+- Device prices use the 2026-12-16 list price: 49,999 CNY per GB10 unit, 99,998 CNY per pair; electricity at tier-2 0.5783 CNY/kWh.
+- Power figures are wall-plug readings recorded by hand (no automated collection); throughput figures are same-window measurements.
+- Raw logs and reproduction-script lists are not included.
+
+**Known gaps**: see document §7 (no automated power collection, basalt 12-14 c8 caliber pending, 101 stays ~18 W above 102 in TP=2, etc.).
+
 ## v1.2.0 — 2026-12-02 (cross-node RoCE correction: whitepaper §7 causality revised, zero fixed values changed)
 
 **At a glance**: §7 of the v1.0 whitepaper asserted that the cross-node speed gap "cannot be reached, and is not something configuration can fix" — **the causal claim was wrong**. The real cause: the container never mounted `/dev/infiniband`, so NCCL silently fell back to `NET/Socket`; once RDMA is mounted and RoCE GID 5 is set, the same machine with the same model is **1.67–4.11× faster (NVFP4 2.11–2.96×)**. This release changes the attribution only — **not a single fixed value**.
