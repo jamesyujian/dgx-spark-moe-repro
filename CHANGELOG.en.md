@@ -2,6 +2,23 @@
 
 *English version of `CHANGELOG.md`. The Chinese file remains the reference; where wording differs, the Chinese text wins.*
 
+## v1.3.1 — 2026-12-19 (SM120/121 measured-data release v1.1)
+
+**At a glance**: adds the 2026-12-17 to 12-19 measurements to v1.0 — cross-node TP=2×Qwen3.6 throughput and power on 101/102, dual-GPU TP=2×Qwen3.6 / Qwen3.8-27B on 115, and a 2M-context probe on seppia; corrects the seppia 8K step-time attribution. Device-price and formula calibers are unchanged (GB10 at 49,999 CNY per unit, 99,998 CNY per pair).
+
+**Changes**
+- New `docs/SM120-121_实测数据与结论_v1.1.md` (Chinese only, 224 lines).
+- New `docs/SM120-121_v1.1_release_notes.md` (release body).
+- §2.4 gains the cross-node TP=2×Qwen3.6 row (c8 370.6 tok/s, 292.9 W, 0.790 J/token, 1.838 CNY per million; cross-model, not directly comparable to the Qwen4 rows).
+- §4.4 gains 115 dual-GPU TP=2×Qwen3.6 (c64–c192 3,084–3,654 tok/s) and Qwen3.8-27B (1,120–1,258 tok/s); §7.5 gaps marked measured.
+- §4.2 step-time attribution corrected (12-19 nsys: dense uses s8tc int8-TC GEMV + fp8 vector GEMV; bf16 GEMV/HC kernels are gone; `dense=fp8` holds only in prefill); adds the 2M-context probe.
+- §5 conclusions 2 / 6 and §7 gaps updated; README (zh/en) tables and tree gain v1.1; CHANGELOG gains v1.3.1.
+
+**Calibers**
+- Device prices use the 2026-12-16 list price: 49,999 CNY per GB10 unit, 99,998 CNY per pair; electricity at tier-2 0.5783 CNY/kWh.
+- Power figures are wall-plug readings recorded by hand (no automated collection); throughput figures are same-window measurements.
+- Raw logs and reproduction-script lists are not included.
+
 ## v1.3.0 — 2026-12-16 (SM120/121 measured-data release v1.0)
 
 **At a glance**: consolidates the 2026-12-13 to 12-16 measurements on four SM12x machines with five engines (vLLM / SGLang / seppia / basalt / Strata) into `docs/SM120-121_实测数据与结论_v1.0.md`: 8K/512/1M throughput and prefill, wall-plug power, and cost under the 2026-12-16 list price (GB10 at 49,999 CNY per unit). Raw logs and reproduction-script lists are not included.

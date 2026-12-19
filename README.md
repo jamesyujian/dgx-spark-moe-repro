@@ -11,6 +11,7 @@
 | **N1 精度安全公告（正文）** | `docs/N1_公告_v3_公开版.md`（中文，约 590 行）；英文执行摘要 `docs/N1_v3_executive_summary.en.md` |
 | **N6 边界白皮书（v1.0，2026-11-27）** | `docs/N6_boundary_whitepaper_v1.0.md` — 三台 SM12x 能干与不能干；配套 `docs/N6_evidence.jsonl`（54 行可脚本比对）、`scripts/repro_n6.sh`（一键同口径重跑）、`docs/N6_release_checklist.md`（四硬闸 + 九禁写自审表） |
 | **SM120/121 实测数据与结论（v1.0，2026-12-16）** | `docs/SM120-121_实测数据与结论_v1.0.md` — 四台 SM12x 机器、五个引擎（vLLM / SGLang / seppia / basalt / Strata）在 Qwen4-35B-A3B / Qwen3.6 上的 8K·512·1M 吞吐与预填、墙插功耗、按 2026-12-16 现价（GB10 49,999 元/台）折算的成本、方法论与已知缺口（中文单语） |
+| **SM120/121 实测数据与结论（v1.1，2026-12-19）** | `docs/SM120-121_实测数据与结论_v1.1.md` — 在 v1.0 基础上纳入 12-19 数据：101/102 跨机 TP=2×Qwen3.6、115 双卡 TP=2×Qwen3.6 / Qwen3.8-27B、seppia 2M 上下文探路，并订正 seppia 8K 步时归因；设备价按 2026-12-16 现价（GB10 49,999 元/台）折算，跨模型行已标注（中文单语） |
 | **闭合状态表** | `docs/N1_闭合状态表.md` — 每条结论现在能写到什么程度、哪一格还空着 |
 | **数据索引（先看这个）** | `N1_data_index.md` — 每条结论 → 原始文件 / 条件 / 状态，37 行，不解释 |
 | **复现 harness** | `scripts/serve_fp8_tp2.sh`、`serve_nvfp4_tp1.sh`、`probe_20_prompts.py`、`eval_gsm8k.py`、`attrib_tp_vs_dtype.py`、`run_matrix.sh`；**L1 判定原件** `scripts/s104_semantic.py`（非 ue8m0 直连 DeepGEMM 的 8 用例，可独立跑） |
@@ -80,6 +81,7 @@ docs/
   N6_release_notes.md           Release 正文与三步复核
   N6_SHA256SUMS.txt             四物件 + 压测器的 sha256
   SM120-121_实测数据与结论_v1.0.md ★ SM120/121 实测数据与结论 v1.0：四机五引擎的 8K·512·1M 吞吐/预填/功耗/成本（中文单语）
+  SM120-121_实测数据与结论_v1.1.md ★ SM120/121 实测数据与结论 v1.1：新增 12-19 跨机 TP=2×Qwen3.6、115 双卡 TP=2×Qwen3.6/Qwen3.8-27B；订正步时归因、补 2M 探路（中文单语）
 
 results/                         空目录，跑出来的东西按 run_<tag>/ 放，不要覆盖别人的
 ```

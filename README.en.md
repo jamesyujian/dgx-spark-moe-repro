@@ -11,6 +11,7 @@
 | **N1 precision-safety advisory (body)** | `docs/N1_公告_v3_公开版.md` (Chinese, ~590 lines); English executive summary `docs/N1_v3_executive_summary.en.md` |
 | **N6 boundary whitepaper (v1.0, 2026-11-27)** | `docs/N6_boundary_whitepaper_v1.0.md` — what three SM12x machines can and cannot do; ships `docs/N6_evidence.jsonl` (54 rows, machine-diffable), `scripts/repro_n6.sh` (one-command same-caliber re-run) and `docs/N6_release_checklist.md` (4 hard gates + 9 forbidden claims) |
 | **SM120/121 measured-data and conclusions (v1.0, 2026-12-16)** | `docs/SM120-121_实测数据与结论_v1.0.md` — measurements on four SM12x machines with five engines (vLLM / SGLang / seppia / basalt / Strata) for Qwen4-35B-A3B / Qwen3.6: 8K/512/1M throughput and prefill, wall-plug power, cost under the 2026-12-16 list price (49,999 CNY per unit), pitfalls, and known gaps (Chinese only) |
+| **SM120/121 measured-data and conclusions (v1.1, 2026-12-19)** | `docs/SM120-121_实测数据与结论_v1.1.md` — adds 12-19 data to v1.0: cross-node TP=2×Qwen3.6 on 101/102, dual-GPU TP=2×Qwen3.6 / Qwen3.8-27B on 115, and a 2M-context probe on seppia; corrects the seppia 8K step-time attribution; costs use the 2026-12-16 list price (49,999 CNY per unit); cross-model rows are labelled (Chinese only) |
 | **Closure status table** | `docs/N1_闭合状态表.md` — how far each conclusion can currently be stated, and which cell is still empty |
 | **Data index (start here)** | `N1_data_index.md` — each conclusion → raw file / conditions / status, 37 rows, no prose |
 | **Reproduction harness** | `scripts/serve_fp8_tp2.sh`, `serve_nvfp4_tp1.sh`, `probe_20_prompts.py`, `eval_gsm8k.py`, `attrib_tp_vs_dtype.py`, `run_matrix.sh`; **L1 verdict harness** `scripts/s104_semantic.py` (8 cases for non-ue8m0 feeding DeepGEMM directly; runs standalone) |
@@ -80,6 +81,7 @@ docs/
   N6_release_notes.md           release body and the three-step verification
   N6_SHA256SUMS.txt             sha256 of the four artifacts plus the stress client
   SM120-121_实测数据与结论_v1.0.md ★ SM120/121 measured-data and conclusions v1.0: 8K/512/1M throughput, prefill, power and cost across four machines and five engines (Chinese only)
+  SM120-121_实测数据与结论_v1.1.md ★ SM120/121 measured-data and conclusions v1.1: adds 12-19 cross-node TP=2×Qwen3.6 and dual-GPU TP=2×Qwen3.6/Qwen3.8-27B; corrects step-time attribution and adds a 2M probe (Chinese only)
   *.en.md                      English full translations of the documents above (N1 body → executive summary)
 
 results/                         empty; store outputs under run_<tag>/, never overwrite someone else's
