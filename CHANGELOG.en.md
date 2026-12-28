@@ -2,6 +2,21 @@
 
 *English version of `CHANGELOG.md`. The Chinese file remains the reference; where wording differs, the Chinese text wins.*
 
+## v2.0.0 — 2026-12-28 (SM120/121 measured-data release v2.0)
+
+**At a glance**: eight-week phase close-out, consolidating W1–W6: per-1k-token cost of three forms, the 116 platform survey (vLLM / SGLang / Basalt), the 115 dual-GPU concurrency SLO, the MATH-500 quality noise band, SGLang 512K OOM auto-fallback, and 101+102 one-command bring-up plus watchdog guardrails.
+
+**Changes**
+- New `docs/SM120-121_实测数据与结论_v2.0.md` (Chinese only): W1–W6 key figures, calibers, boundaries and forbidden claims.
+- New `docs/SM120-121_v2.0_release_notes.md` (release body).
+- README (zh/en) tables and tree gain v2.0; CHANGELOG (zh/en) gains v2.0.0.
+- The public surface carries the de-identified phase document only; raw logs, internal paths and internal scripts are not included.
+
+**Calibers**
+- No new measurements; figures follow the already-reviewed calibers.
+- Tier-2 electricity price 0.5783 CNY/kWh; power is read by hand from a wall-plug meter; throughput figures are same-machine, same-window measurements.
+- W3 covers ~410-token input / 512-token output only; W4 shows no statistically resolvable difference (do not claim fp8 is better); W5 validates only the first fallback step; W6 covers two bring-ups only; W2's ~1M result is 97.12% × 1Mi, with the full 1M not actually sent.
+
 ## v1.3.1 — 2026-12-19 (SM120/121 measured-data release v1.1)
 
 **At a glance**: adds the 2026-12-17 to 12-19 measurements to v1.0 — cross-node TP=2×Qwen3.6 throughput and power on 101/102, dual-GPU TP=2×Qwen3.6 / Qwen3.8-27B on 115, and a 2M-context probe on seppia; corrects the seppia 8K step-time attribution. Device-price and formula calibers are unchanged (GB10 at 49,999 CNY per unit, 99,998 CNY per pair).
